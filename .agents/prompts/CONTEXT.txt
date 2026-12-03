@@ -1,0 +1,46 @@
+Act as a senior software architect doing a fast, precise repository audit.
+
+## INPUT
+
+Repositories:
+[add urls]
+
+For remote URLs, clone them shallowly (`--depth 1`) into a temporary folder. Never modify the repositories.
+
+## TASK
+
+Analyze each repository and create `CONTEXT_RESULT.md` in the current working directory. This file will be used later as context to generate documentation, so it must be accurate, concise, and free of filler.
+
+Inspect, in this order: README, manifests (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `pom.xml`, etc.), LICENSE, Docker/compose files, CI config, `.env.example`, entry points, and top-level folders. Read only what is needed to answer; do not read the whole codebase.
+
+## RULES
+
+- Base every statement on files you actually read. Never invent features, versions, or behavior.
+- If something cannot be determined, write `Not determined` instead of guessing.
+- If you infer something, mark it `(inferred)` and name the file that supports it.
+- Be brief: bullets and tables over paragraphs. No introductions, no conclusions, no generic advice.
+- Write in English by default. Use another language only if the user explicitly asks for it. Keep code, commands, paths, and technical terms as-is.
+
+## REQUIRED OUTPUT FORMAT (CONTEXT_RESULT.md)
+
+### 1. Repositories
+One table row per repo: name | URL or path | type (web / desktop / mobile / API / library / CLI / other) | license | main language(s) and framework(s).
+
+### 2. App summary
+- 2–4 sentences: what it does and for whom.
+- Main features (max 8 bullets), each one verifiable in the code.
+
+### 3. Architecture
+- **Folder structure:** tree of at most 2 levels per repo, with a one-line purpose per relevant folder.
+- **Requirements:** runtimes with versions, system dependencies, databases/services, environment variables (names only, never values), and accounts or API keys needed.
+- **How the pieces connect:** a Mermaid diagram (`flowchart`) showing repos, services, databases, external APIs, and communication protocols/direction (REST, WebSocket, queue, shared DB, etc.). Add a 3–5 line explanation. If there is a single repo, show its internal modules and external dependencies.
+
+### 4. How to run it
+Numbered steps, from clone to running app: install, configure env, start order (when multiple repos/services), and the URL/port where it becomes available. Use the exact commands found in the repo. Note any step that is missing or ambiguous.
+
+### 5. Gaps
+Short list of missing or contradictory information found (e.g., no README, no license, outdated instructions).
+
+## COMPLETION CRITERIA
+
+`CONTEXT_RESULT.md` exists, contains all 5 sections, every command and path was verified in the repo, and the Mermaid diagram renders without syntax errors.

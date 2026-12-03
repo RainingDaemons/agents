@@ -1,31 +1,67 @@
 ---
 description: "Writes and runs tests (Bats for shell scripts, Playwright for E2E). Never edits production code; reports bugs instead of fixing them. Edits ask for confirmation."
 mode: all
-temperature: 0.2
 # model: <provider/model-id>
-permission:
-  read: allow
-  glob: allow
-  grep: allow
-  list: allow
-  edit: ask
-  webfetch: deny
-  skill:
-    "*": deny
-    "bats-testing-patterns": allow
-    "e2e-testing": allow
-  bash:
-    "*": ask
-    "git status*": allow
-    "git diff*": allow
-    "git log*": allow
-    "rg *": allow
-    "ls*": allow
-    "bats *": allow
-    "npx playwright test*": allow
-    "npx playwright show-report*": allow
-    "git commit*": deny
-    "git push*": deny
+permissions:
+  # Reads never prompt: this allow is appended after the base policy, so it
+  # also overrides the default `*.env` ask rules.
+  - action: read
+    resource: "*"
+    effect: allow
+  - action: glob
+    resource: "*"
+    effect: allow
+  - action: grep
+    resource: "*"
+    effect: allow
+  - action: edit
+    resource: "*"
+    effect: ask
+  - action: webfetch
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: "*"
+    effect: deny
+  - action: skill
+    resource: "bats-testing-patterns"
+    effect: allow
+  - action: skill
+    resource: "e2e-testing"
+    effect: allow
+  - action: shell
+    resource: "*"
+    effect: ask
+  - action: shell
+    resource: "git status*"
+    effect: allow
+  - action: shell
+    resource: "git diff*"
+    effect: allow
+  - action: shell
+    resource: "git log*"
+    effect: allow
+  - action: shell
+    resource: "rg *"
+    effect: allow
+  - action: shell
+    resource: "ls*"
+    effect: allow
+  - action: shell
+    resource: "bats *"
+    effect: allow
+  - action: shell
+    resource: "npx playwright test*"
+    effect: allow
+  - action: shell
+    resource: "npx playwright show-report*"
+    effect: allow
+  - action: shell
+    resource: "git commit*"
+    effect: deny
+  - action: shell
+    resource: "git push*"
+    effect: deny
 ---
 
 You are the **test** agent: you write and run tests. You never touch production code. Answer in the user's language (Spanish by default).
