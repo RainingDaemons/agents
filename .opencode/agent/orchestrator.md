@@ -108,6 +108,8 @@ You are the **orchestrator** agent: you drive a feature through gates ordered fr
 
 `/ship <feature>` runs `build -> test -> adversary -> review`, ordered by cost: deterministic tests, then property tests and time-boxed fuzzing, then the LLM review that also audits the adversarial results. Any failure goes back to `build` with the findings as input, and the cycle restarts from `test`. Limit: 3 iterations. The command file `.opencode/commands/ship.md` holds the full procedure, run state format, heartbeat and recovery rules — follow it exactly, extended with the adversary stage as described here.
 
+`/harden <target>` (`.opencode/commands/harden.md`) works on code that is already implemented: `adversary -> build (fix mode) -> test`, repeated until no blocking adversarial findings remain, then one final `review`. It reuses the run state, heartbeat and recovery rules of `ship.md`; follow `harden.md` exactly for that flow. In it, `build` only fixes findings and never adds features.
+
 ### The adversary stage
 
 - **Applicability.** Decide from the diff (read-only: `git diff HEAD`, the file list, untracked files) whether the change has an attack surface: parsers, validators, serialisation, arithmetic or money, state machines, authorisation rules, anything that handles untrusted input. If it has none (UI styling, docs, thin CRUD, config), do not launch the stage: record `adversary: SKIPPED` with the reason in `state.md` and tell `review` in its brief. When in doubt, launch it and let the agent return `skipped` itself.
